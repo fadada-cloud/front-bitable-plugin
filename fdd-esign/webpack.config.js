@@ -5,11 +5,15 @@ const { VueLoaderPlugin } = require('vue-loader');
 
 /**
  * 自有服务域名构建时注入（「域名注入」改造点）：
- * - 上架插件中心后由飞书官方托管构建（不执行自定义命令），默认值即上架产物指向，必须为生产域名；
+ * - 上架插件中心后由飞书官方托管构建（不执行自定义命令），生产构建默认值即上架产物指向；
  * - 本环境变量决定 BFF / 绑定桥页 / 规则配置页三个地址，一份产物对应一个环境；
- * - 非生产构建时显式覆盖，示例：FDD_ORIGIN=https://dev-cloud.fadada.com npm run build
+ * - 默认值按构建模式区分：npm run build（NODE_ENV=production）→ 生产域名；npm run start → dev 域名；
+ *   显式传入 FDD_ORIGIN 时始终优先，示例：FDD_ORIGIN=https://dev-cloud.fadada.com npm run build
  */
-const FDD_ORIGIN = process.env.FDD_ORIGIN || 'https://cloud.fadada.com';
+const DEFAULT_ORIGIN = process.env.NODE_ENV === 'production'
+  ? 'https://cloud.fadada.com'
+  : 'https://dev-cloud.fadada.com';
+const FDD_ORIGIN = process.env.FDD_ORIGIN || DEFAULT_ORIGIN;
 
 module.exports = {
   mode: process.env.NODE_ENV === 'production' ? 'production' : 'development',
