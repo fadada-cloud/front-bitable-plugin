@@ -18,37 +18,37 @@
 front-bitable-plugin/
 ├─ .gitignore
 ├─ README.md
-└─ fdd-esign/
-   ├─ index.html
-   ├─ package.json          # @lark-base-open/js-sdk + vue 3
-   ├─ webpack.config.js     # Vue SPA 构建，FDD_ORIGIN 域名注入
-   └─ src/
-      ├─ main.js            # Vue 挂载入口
-      ├─ App.vue            # 面板主视图（三态向导 + 错误态）
-      ├─ components/        # Stepper / Unbound
-      ├─ views/             # TokenEntry / RulePending / Done
-      ├─ api/index.js       # js-sdk 封装 + BFF 匿名接口 + postMessage 桥接 + 深链
-      ├─ utils/             # confirmDialog（自绘确认弹窗，不引组件库）
-      └─ assets/            # 静态资源
+├─ index.html
+├─ package.json          # @lark-base-open/js-sdk + vue 3（须在仓库根目录，插件中心根目录执行 npm install && npm run build）
+├─ package-lock.json
+├─ webpack.config.js     # Vue SPA 构建，FDD_ORIGIN 域名注入
+└─ src/
+   ├─ main.js            # Vue 挂载入口
+   ├─ App.vue            # 面板主视图（三态向导 + 错误态）
+   ├─ components/        # Stepper / Unbound
+   ├─ views/             # TokenEntry / RulePending / Done
+   ├─ api/index.js       # js-sdk 封装 + BFF 匿名接口 + postMessage 桥接 + 深链
+   ├─ utils/             # confirmDialog（自绘确认弹窗，不引组件库）
+   └─ assets/            # 静态资源
 ```
 
 ## 环境与构建
 
 插件由飞书官方托管构建（执行标准 `npm install && npm run build`，**不会携带自定义环境变量**），因此自有服务域名采用构建时注入：
 
-- **默认值即生产域名**（`https://cloud.fadada.com`）——官方托管构建直接产出生产指向；
-- 非生产构建时显式覆盖环境变量。
+- 默认值按构建模式区分：`npm run build`（NODE_ENV=production）→ 生产域名 `https://cloud.fadada.com`，官方托管构建直接产出生产指向；`npm run start` → dev 域名 `https://dev-cloud.fadada.com`；
+- 显式传入 `FDD_ORIGIN` 时始终优先，用于其它环境的定制构建。
 
 ```bash
 npm install
 
-# 本地调试（8080 端口，devServer 带 CORS 头供飞书 iframe 跨域加载）
+# 本地调试（8080 端口，devServer 带 CORS 头供飞书 iframe 跨域加载，默认指向 dev 域名）
 npm run start
 
 # 生产构建（官方托管场景即此命令，产物指向 cloud.fadada.com）
 npm run build
 
-# dev 环境联调构建（显式覆盖）
+# 定制环境构建（显式覆盖）
 FDD_ORIGIN=https://dev-cloud.fadada.com npm run build
 ```
 
